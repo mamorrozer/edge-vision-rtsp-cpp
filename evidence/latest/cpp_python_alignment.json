@@ -1,0 +1,32 @@
+{
+  "model": "steel_ball_yolo11n_combined_v2_320.onnx",
+  "conf_threshold": 0.25,
+  "nms_iou_threshold": 0.45,
+  "unlabeled_eval_images": 100,
+  "count_match_rate": 0.97,
+  "matched_pairs": 183,
+  "matched_mean_iou": 0.997109,
+  "max_confidence_diff": 0.01908,
+  "labeled_test_images": 99,
+  "cpp_labeled_metrics": {
+    "gt_count": 1457,
+    "tp": 117,
+    "fp": 158,
+    "fn": 1340,
+    "precision": 0.425455,
+    "recall": 0.080302,
+    "f1": 0.135104,
+    "ap50": 0.050725
+  },
+  "python_labeled_metrics": {
+    "gt_count": 1457,
+    "tp": 116,
+    "fp": 159,
+    "fn": 1341,
+    "precision": 0.421818,
+    "recall": 0.079616,
+    "f1": 0.133949,
+    "ap50": 0.050472
+  },
+  "f1_diff": 0.001155
+}
