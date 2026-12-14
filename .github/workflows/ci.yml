@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  linux-x86_64-release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libavformat-dev libavcodec-dev libavutil-dev libswscale-dev python3-pip
+      - name: Fetch ONNX Runtime & stb
+        run: |
+          mkdir -p third_party/onnxruntime third_party/stb
+          curl -fL -o /tmp/ort.tgz https://github.com/microsoft/onnxruntime/releases/download/v1.19.2/onnxruntime-linux-x64-1.19.2.tgz
+          tar -xzf /tmp/ort.tgz -C third_party/onnxruntime --strip-components=1
+          curl -fL -o third_party/stb/stb_image.h https://raw.githubusercontent.com/nothings/stb/master/stb_image.h
+          curl -fL -o third_party/stb/stb_image_write.h https://raw.githubusercontent.com/nothings/stb/master/stb_image_write.h
+      - name: Build & Test (Release, -Werror)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEDGE_VISION_WERROR=ON
+          cmake --build build -j$(nproc)
+          ctest --test-dir build --output-on-failure
+
+  linux-x86_64-asan-ubsan:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+      - name: Fetch stb
+        run: |
+          mkdir -p third_party/stb
+          curl -fL -o third_party/stb/stb_image.h https://raw.githubusercontent.com/nothings/stb/master/stb_image.h
+          curl -fL -o third_party/stb/stb_image_write.h https://raw.githubusercontent.com/nothings/stb/master/stb_image_write.h
+      - name: Build & Test (ASan + UBSan)
+        run: |
+          cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DEDGE_VISION_ENABLE_SANITIZERS=ON -DEDGE_VISION_ENABLE_ONNXRUNTIME=OFF -DEDGE_VISION_WERROR=ON
+          cmake --build build-asan -j$(nproc)
+          ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 ctest --test-dir build-asan --output-on-failure
+
+  arm64-cross-compile:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM64 cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++-aarch64-linux-gnu file
+      - name: Cross-compile core + tests for aarch64
+        run: |
+          cmake -S . -B build-arm64 \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/aarch64-linux-gnu.cmake \
+            -DEDGE_VISION_ARM_TARGET_CPU=cortex-a55 \
+            -DEDGE_VISION_ENABLE_ONNXRUNTIME=OFF \
+            -DEDGE_VISION_ENABLE_FFMPEG=OFF
+          cmake --build build-arm64 -j$(nproc)
+          file build-arm64/edge_vision_cli | grep -q "ARM aarch64"

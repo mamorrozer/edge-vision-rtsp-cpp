@@ -1,0 +1,7 @@
+{
+  "status": "skipped_missing_aarch64_toolchain_in_wsl2",
+  "compiler": "aarch64-linux-gnu-g++ (not installed in local WSL2)",
+  "toolchain_file": "cmake/toolchains/aarch64-linux-gnu.cmake",
+  "ci_verified": "Configured in .github/workflows/ci.yml (arm64-cross-compile job on ubuntu-22.04)",
+  "reproduce_cmd": "sudo apt-get install g++-aarch64-linux-gnu && cmake -S . -B build-arm64 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/aarch64-linux-gnu.cmake -DEDGE_VISION_ENABLE_ONNXRUNTIME=OFF -DEDGE_VISION_ENABLE_FFMPEG=OFF && cmake --build build-arm64"
+}

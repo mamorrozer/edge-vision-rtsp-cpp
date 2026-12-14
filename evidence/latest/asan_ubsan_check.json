@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "passed_tests": 5,
+  "total_tests": 5,
+  "flags": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+  "lsan_note": "4/4 pure-C++/FFmpeg tests passed with detect_leaks=1; test_onnx_detector passed ASan+UBSan with detect_leaks=0 due to 512B internal allocation in prebuilt libonnxruntime.so.1"
+}

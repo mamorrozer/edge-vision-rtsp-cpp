@@ -44,48 +44,48 @@
       "threads": 1,
       "iters": 200,
       "total_detections": 210,
-      "throughput_fps": 60.09,
-      "peak_rss_kb": 74704,
+      "throughput_fps": 62.17,
+      "peak_rss_kb": 94828,
       "stages": {
         "letterbox": {
           "samples": 200,
-          "avg_us": 938.09,
-          "p50_us": 928,
-          "p95_us": 1010,
-          "p99_us": 1172,
-          "max_us": 1434
+          "avg_us": 891.38,
+          "p50_us": 887,
+          "p95_us": 948,
+          "p99_us": 980,
+          "max_us": 995
         },
         "infer": {
           "samples": 200,
-          "avg_us": 15582.02,
-          "p50_us": 15528,
-          "p95_us": 16426,
-          "p99_us": 16827,
-          "max_us": 17712
+          "avg_us": 15097.15,
+          "p50_us": 15137,
+          "p95_us": 15764,
+          "p99_us": 16166,
+          "max_us": 16387
         },
         "nms": {
           "samples": 200,
-          "avg_us": 14.41,
-          "p50_us": 14,
-          "p95_us": 20,
-          "p99_us": 28,
-          "max_us": 30
+          "avg_us": 12.85,
+          "p50_us": 12,
+          "p95_us": 17,
+          "p99_us": 26,
+          "max_us": 39
         },
         "overlay": {
           "samples": 200,
-          "avg_us": 15.96,
+          "avg_us": 15.4,
           "p50_us": 15,
-          "p95_us": 26,
-          "p99_us": 31,
-          "max_us": 33
+          "p95_us": 25,
+          "p99_us": 36,
+          "max_us": 38
         },
         "e2e": {
           "samples": 200,
-          "avg_us": 16550.48,
-          "p50_us": 16494,
-          "p95_us": 17427,
-          "p99_us": 17905,
-          "max_us": 19170
+          "avg_us": 16016.77,
+          "p50_us": 16061,
+          "p95_us": 16741,
+          "p99_us": 17140,
+          "max_us": 17280
         }
       }
     },
@@ -95,48 +95,48 @@
       "threads": 1,
       "iters": 200,
       "total_detections": 220,
-      "throughput_fps": 114.9,
-      "peak_rss_kb": 59296,
+      "throughput_fps": 125.7,
+      "peak_rss_kb": 74532,
       "stages": {
         "letterbox": {
           "samples": 200,
-          "avg_us": 1039.1,
-          "p50_us": 1031,
-          "p95_us": 1116,
-          "p99_us": 1140,
-          "max_us": 1214
+          "avg_us": 874.33,
+          "p50_us": 853,
+          "p95_us": 931,
+          "p99_us": 954,
+          "max_us": 3605
         },
         "infer": {
           "samples": 200,
-          "avg_us": 7559.03,
-          "p50_us": 7563,
-          "p95_us": 8100,
-          "p99_us": 8251,
-          "max_us": 8507
+          "avg_us": 7002.4,
+          "p50_us": 6930,
+          "p95_us": 7551,
+          "p99_us": 7681,
+          "max_us": 7707
         },
         "nms": {
           "samples": 200,
-          "avg_us": 13.91,
-          "p50_us": 13,
-          "p95_us": 18,
-          "p99_us": 21,
-          "max_us": 33
+          "avg_us": 11.1,
+          "p50_us": 11,
+          "p95_us": 16,
+          "p99_us": 20,
+          "max_us": 24
         },
         "overlay": {
           "samples": 200,
-          "avg_us": 14.24,
-          "p50_us": 14,
-          "p95_us": 23,
-          "p99_us": 28,
-          "max_us": 37
+          "avg_us": 11.52,
+          "p50_us": 11,
+          "p95_us": 18,
+          "p99_us": 25,
+          "max_us": 26
         },
         "e2e": {
           "samples": 200,
-          "avg_us": 8626.29,
-          "p50_us": 8624,
-          "p95_us": 9231,
-          "p99_us": 9357,
-          "max_us": 9662
+          "avg_us": 7899.34,
+          "p50_us": 7803,
+          "p95_us": 8534,
+          "p99_us": 8631,
+          "max_us": 10972
         }
       }
     },
@@ -146,48 +146,48 @@
       "threads": 4,
       "iters": 200,
       "total_detections": 210,
-      "throughput_fps": 100.58,
-      "peak_rss_kb": 75512,
+      "throughput_fps": 103.99,
+      "peak_rss_kb": 95092,
       "stages": {
         "letterbox": {
           "samples": 200,
-          "avg_us": 938.17,
-          "p50_us": 928,
-          "p95_us": 1004,
-          "p99_us": 1077,
-          "max_us": 1279
+          "avg_us": 944.98,
+          "p50_us": 942,
+          "p95_us": 980,
+          "p99_us": 1023,
+          "max_us": 1050
         },
         "infer": {
           "samples": 200,
-          "avg_us": 8897.95,
-          "p50_us": 8264,
-          "p95_us": 12805,
-          "p99_us": 13444,
-          "max_us": 14925
+          "avg_us": 8577.7,
+          "p50_us": 8372,
+          "p95_us": 9411,
+          "p99_us": 9644,
+          "max_us": 9981
         },
         "nms": {
           "samples": 200,
-          "avg_us": 14.41,
-          "p50_us": 14,
-          "p95_us": 19,
-          "p99_us": 25,
-          "max_us": 49
+          "avg_us": 13.15,
+          "p50_us": 13,
+          "p95_us": 18,
+          "p99_us": 27,
+          "max_us": 29
         },
         "overlay": {
           "samples": 200,
-          "avg_us": 15.03,
-          "p50_us": 15,
-          "p95_us": 25,
-          "p99_us": 28,
-          "max_us": 47
+          "avg_us": 14.54,
+          "p50_us": 14,
+          "p95_us": 23,
+          "p99_us": 32,
+          "max_us": 33
         },
         "e2e": {
           "samples": 200,
-          "avg_us": 9865.56,
-          "p50_us": 9234,
-          "p95_us": 13759,
-          "p99_us": 14419,
-          "max_us": 15889
+          "avg_us": 9550.37,
+          "p50_us": 9356,
+          "p95_us": 10401,
+          "p99_us": 10653,
+          "max_us": 11021
         }
       }
     },
@@ -197,48 +197,48 @@
       "threads": 4,
       "iters": 200,
       "total_detections": 220,
-      "throughput_fps": 164.25,
-      "peak_rss_kb": 59688,
+      "throughput_fps": 153.6,
+      "peak_rss_kb": 74952,
       "stages": {
         "letterbox": {
           "samples": 200,
-          "avg_us": 933.14,
-          "p50_us": 931,
-          "p95_us": 967,
-          "p99_us": 977,
-          "max_us": 989
+          "avg_us": 969.86,
+          "p50_us": 968,
+          "p95_us": 996,
+          "p99_us": 1016,
+          "max_us": 1023
         },
         "infer": {
           "samples": 200,
-          "avg_us": 5056.94,
-          "p50_us": 4864,
-          "p95_us": 5823,
-          "p99_us": 5971,
-          "max_us": 6175
+          "avg_us": 5470.15,
+          "p50_us": 5448,
+          "p95_us": 5597,
+          "p99_us": 6062,
+          "max_us": 6352
         },
         "nms": {
           "samples": 200,
-          "avg_us": 14.58,
-          "p50_us": 14,
-          "p95_us": 19,
-          "p99_us": 28,
-          "max_us": 32
+          "avg_us": 10.72,
+          "p50_us": 10,
+          "p95_us": 13,
+          "p99_us": 23,
+          "max_us": 24
         },
         "overlay": {
           "samples": 200,
-          "avg_us": 13.72,
-          "p50_us": 14,
-          "p95_us": 22,
-          "p99_us": 26,
-          "max_us": 29
+          "avg_us": 10.31,
+          "p50_us": 10,
+          "p95_us": 15,
+          "p99_us": 22,
+          "max_us": 25
         },
         "e2e": {
           "samples": 200,
-          "avg_us": 6018.38,
-          "p50_us": 5824,
-          "p95_us": 6790,
-          "p99_us": 6959,
-          "max_us": 7126
+          "avg_us": 6461.05,
+          "p50_us": 6443,
+          "p95_us": 6609,
+          "p99_us": 7075,
+          "max_us": 7367
         }
       }
     }
