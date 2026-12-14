@@ -1,0 +1,246 @@
+{
+  "models": {
+    "fp32_bytes": 10477958,
+    "int8_bytes": 2990885,
+    "size_reduction_ratio": 3.503
+  },
+  "unlabeled_100_agreement": {
+    "fp32_total_detections": 184,
+    "int8_total_detections": 182,
+    "per_image_count_match_rate": 0.68,
+    "matched_pairs": 158,
+    "recall_vs_fp32": 0.8587,
+    "matched_mean_iou": 0.9032,
+    "mean_abs_conf_diff": 0.0687
+  },
+  "labeled_99_accuracy": {
+    "fp32": {
+      "gt_count": 1457,
+      "tp": 117,
+      "fp": 158,
+      "fn": 1340,
+      "precision": 0.425455,
+      "recall": 0.080302,
+      "f1": 0.135104,
+      "ap50": 0.050725
+    },
+    "int8": {
+      "gt_count": 1457,
+      "tp": 121,
+      "fp": 171,
+      "fn": 1336,
+      "precision": 0.414384,
+      "recall": 0.083047,
+      "f1": 0.138365,
+      "ap50": 0.049138
+    },
+    "f1_delta": 0.0033,
+    "ap50_delta": -0.0016
+  },
+  "benchmarks": {
+    "fp32_t1": {
+      "mode": "bench",
+      "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320.onnx",
+      "threads": 1,
+      "iters": 200,
+      "total_detections": 210,
+      "throughput_fps": 60.09,
+      "peak_rss_kb": 74704,
+      "stages": {
+        "letterbox": {
+          "samples": 200,
+          "avg_us": 938.09,
+          "p50_us": 928,
+          "p95_us": 1010,
+          "p99_us": 1172,
+          "max_us": 1434
+        },
+        "infer": {
+          "samples": 200,
+          "avg_us": 15582.02,
+          "p50_us": 15528,
+          "p95_us": 16426,
+          "p99_us": 16827,
+          "max_us": 17712
+        },
+        "nms": {
+          "samples": 200,
+          "avg_us": 14.41,
+          "p50_us": 14,
+          "p95_us": 20,
+          "p99_us": 28,
+          "max_us": 30
+        },
+        "overlay": {
+          "samples": 200,
+          "avg_us": 15.96,
+          "p50_us": 15,
+          "p95_us": 26,
+          "p99_us": 31,
+          "max_us": 33
+        },
+        "e2e": {
+          "samples": 200,
+          "avg_us": 16550.48,
+          "p50_us": 16494,
+          "p95_us": 17427,
+          "p99_us": 17905,
+          "max_us": 19170
+        }
+      }
+    },
+    "int8_t1": {
+      "mode": "bench",
+      "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+      "threads": 1,
+      "iters": 200,
+      "total_detections": 220,
+      "throughput_fps": 114.9,
+      "peak_rss_kb": 59296,
+      "stages": {
+        "letterbox": {
+          "samples": 200,
+          "avg_us": 1039.1,
+          "p50_us": 1031,
+          "p95_us": 1116,
+          "p99_us": 1140,
+          "max_us": 1214
+        },
+        "infer": {
+          "samples": 200,
+          "avg_us": 7559.03,
+          "p50_us": 7563,
+          "p95_us": 8100,
+          "p99_us": 8251,
+          "max_us": 8507
+        },
+        "nms": {
+          "samples": 200,
+          "avg_us": 13.91,
+          "p50_us": 13,
+          "p95_us": 18,
+          "p99_us": 21,
+          "max_us": 33
+        },
+        "overlay": {
+          "samples": 200,
+          "avg_us": 14.24,
+          "p50_us": 14,
+          "p95_us": 23,
+          "p99_us": 28,
+          "max_us": 37
+        },
+        "e2e": {
+          "samples": 200,
+          "avg_us": 8626.29,
+          "p50_us": 8624,
+          "p95_us": 9231,
+          "p99_us": 9357,
+          "max_us": 9662
+        }
+      }
+    },
+    "fp32_t4": {
+      "mode": "bench",
+      "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320.onnx",
+      "threads": 4,
+      "iters": 200,
+      "total_detections": 210,
+      "throughput_fps": 100.58,
+      "peak_rss_kb": 75512,
+      "stages": {
+        "letterbox": {
+          "samples": 200,
+          "avg_us": 938.17,
+          "p50_us": 928,
+          "p95_us": 1004,
+          "p99_us": 1077,
+          "max_us": 1279
+        },
+        "infer": {
+          "samples": 200,
+          "avg_us": 8897.95,
+          "p50_us": 8264,
+          "p95_us": 12805,
+          "p99_us": 13444,
+          "max_us": 14925
+        },
+        "nms": {
+          "samples": 200,
+          "avg_us": 14.41,
+          "p50_us": 14,
+          "p95_us": 19,
+          "p99_us": 25,
+          "max_us": 49
+        },
+        "overlay": {
+          "samples": 200,
+          "avg_us": 15.03,
+          "p50_us": 15,
+          "p95_us": 25,
+          "p99_us": 28,
+          "max_us": 47
+        },
+        "e2e": {
+          "samples": 200,
+          "avg_us": 9865.56,
+          "p50_us": 9234,
+          "p95_us": 13759,
+          "p99_us": 14419,
+          "max_us": 15889
+        }
+      }
+    },
+    "int8_t4": {
+      "mode": "bench",
+      "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+      "threads": 4,
+      "iters": 200,
+      "total_detections": 220,
+      "throughput_fps": 164.25,
+      "peak_rss_kb": 59688,
+      "stages": {
+        "letterbox": {
+          "samples": 200,
+          "avg_us": 933.14,
+          "p50_us": 931,
+          "p95_us": 967,
+          "p99_us": 977,
+          "max_us": 989
+        },
+        "infer": {
+          "samples": 200,
+          "avg_us": 5056.94,
+          "p50_us": 4864,
+          "p95_us": 5823,
+          "p99_us": 5971,
+          "max_us": 6175
+        },
+        "nms": {
+          "samples": 200,
+          "avg_us": 14.58,
+          "p50_us": 14,
+          "p95_us": 19,
+          "p99_us": 28,
+          "max_us": 32
+        },
+        "overlay": {
+          "samples": 200,
+          "avg_us": 13.72,
+          "p50_us": 14,
+          "p95_us": 22,
+          "p99_us": 26,
+          "max_us": 29
+        },
+        "e2e": {
+          "samples": 200,
+          "avg_us": 6018.38,
+          "p50_us": 5824,
+          "p95_us": 6790,
+          "p99_us": 6959,
+          "max_us": 7126
+        }
+      }
+    }
+  }
+}

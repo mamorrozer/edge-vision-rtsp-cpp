@@ -21,6 +21,29 @@
         "steel_ball"
       ],
       "source": "/mnt/d/AI/k230/steel_ball_yolo11n_combined_v2_320.onnx (read-only copy)"
+    },
+    {
+      "name": "steel_ball_yolo11n_combined_v2_320_int8",
+      "precision": "int8_qdq",
+      "file": "models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+      "size_bytes": 2990885,
+      "sha256": "7b2409d53fbd8c41948ed173cc94575491139dfab74837cc5e86ad2584886efb",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        5,
+        2100
+      ],
+      "classes": [
+        "steel_ball"
+      ],
+      "calibration": "Static QDQ MinMax over 120 real steel_ball_test_web images (disjoint [100:220])",
+      "excluded_detect_nodes": 58
     }
   ]
 }
