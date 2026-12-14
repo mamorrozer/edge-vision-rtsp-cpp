@@ -1,0 +1,22 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# Third-party downloaded/extracted dependencies
+third_party/
+
+# Local Python virtual environment
+.venv/
+
+# Large model binaries (tracked via MODEL_MANIFEST.json)
+models/*.onnx
+
+# Temporary runtime artifacts & logs
+evidence/tmp/
+*.mp4
+*.log
+*.pid
+.DS_Store
+__pycache__/
+*.pyc

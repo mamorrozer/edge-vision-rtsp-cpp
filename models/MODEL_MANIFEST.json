@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "name": "steel_ball_yolo11n_combined_v2_320",
+      "precision": "fp32",
+      "file": "models/steel_ball_yolo11n_combined_v2_320.onnx",
+      "size_bytes": 10477958,
+      "sha256": "08d5982ee96e2f0829f65b7efc1b68a3fa96b7ebe26f3debdb945af7016825b4",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        5,
+        2100
+      ],
+      "classes": [
+        "steel_ball"
+      ],
+      "source": "/mnt/d/AI/k230/steel_ball_yolo11n_combined_v2_320.onnx (read-only copy)"
+    }
+  ]
+}
