@@ -132,6 +132,9 @@ if(EDGE_VISION_ENABLE_FFMPEG)
 endif()
 
 list(REMOVE_DUPLICATES EDGE_VISION_RPATH_DIRS)
+if(EDGE_VISION_RPATH_DIRS)
+    target_link_options(edge_vision_core PUBLIC "-Wl,--disable-new-dtags")
+endif()
 
 add_executable(edge_vision_cli src/main.cpp)
 target_link_libraries(edge_vision_cli PRIVATE edge_vision_core)

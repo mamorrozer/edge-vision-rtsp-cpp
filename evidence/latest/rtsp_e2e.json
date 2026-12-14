@@ -1,0 +1,418 @@
+{
+  "loopback_fp32": {
+    "mode": "rtsp",
+    "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320.onnx",
+    "rtsp_in": "rtsp://127.0.0.1:18554/input",
+    "rtsp_out": "rtsp://127.0.0.1:18554/annotated_fp32",
+    "wall_sec": 8.075,
+    "throughput_fps": 13.25,
+    "state": "Stopped",
+    "permanent_failure": false,
+    "frames_captured": 107,
+    "frames_dropped": 0,
+    "frames_inferred": 107,
+    "frames_encoded": 107,
+    "sink_frames_dropped": 0,
+    "detections_total": 148,
+    "reconnect_count": 0,
+    "drop_rate": 0.0,
+    "last_stop_latency_us": 57199,
+    "peak_rss_kb": 100408,
+    "alerts": [],
+    "stages": {
+      "decode": {
+        "samples": 107,
+        "avg_us": 74692.3,
+        "p50_us": 66617,
+        "p95_us": 66919,
+        "p99_us": 67089,
+        "max_us": 931959
+      },
+      "letterbox": {
+        "samples": 107,
+        "avg_us": 1018.89,
+        "p50_us": 949,
+        "p95_us": 1393,
+        "p99_us": 1454,
+        "max_us": 1655
+      },
+      "infer": {
+        "samples": 107,
+        "avg_us": 9425.94,
+        "p50_us": 9333,
+        "p95_us": 10654,
+        "p99_us": 10980,
+        "max_us": 20208
+      },
+      "nms": {
+        "samples": 107,
+        "avg_us": 13.78,
+        "p50_us": 13,
+        "p95_us": 18,
+        "p99_us": 21,
+        "max_us": 34
+      },
+      "overlay": {
+        "samples": 107,
+        "avg_us": 30.5,
+        "p50_us": 28,
+        "p95_us": 52,
+        "p99_us": 55,
+        "max_us": 68
+      },
+      "encode": {
+        "samples": 107,
+        "avg_us": 3409.95,
+        "p50_us": 3301,
+        "p95_us": 3869,
+        "p99_us": 4230,
+        "max_us": 12097
+      },
+      "e2e": {
+        "samples": 107,
+        "avg_us": 88591.36,
+        "p50_us": 80291,
+        "p95_us": 82217,
+        "p99_us": 82737,
+        "max_us": 965207
+      }
+    }
+  },
+  "loopback_int8": {
+    "mode": "rtsp",
+    "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+    "rtsp_in": "rtsp://127.0.0.1:18554/input",
+    "rtsp_out": "rtsp://127.0.0.1:18554/annotated_int8",
+    "wall_sec": 8.075,
+    "throughput_fps": 13.25,
+    "state": "Stopped",
+    "permanent_failure": false,
+    "frames_captured": 107,
+    "frames_dropped": 0,
+    "frames_inferred": 107,
+    "frames_encoded": 107,
+    "sink_frames_dropped": 0,
+    "detections_total": 161,
+    "reconnect_count": 0,
+    "drop_rate": 0.0,
+    "last_stop_latency_us": 57558,
+    "peak_rss_kb": 76892,
+    "alerts": [],
+    "stages": {
+      "decode": {
+        "samples": 107,
+        "avg_us": 74700.04,
+        "p50_us": 66646,
+        "p95_us": 66948,
+        "p99_us": 67077,
+        "max_us": 932044
+      },
+      "letterbox": {
+        "samples": 107,
+        "avg_us": 948.29,
+        "p50_us": 893,
+        "p95_us": 1258,
+        "p99_us": 1321,
+        "max_us": 1434
+      },
+      "infer": {
+        "samples": 107,
+        "avg_us": 5611.23,
+        "p50_us": 5551,
+        "p95_us": 6072,
+        "p99_us": 6457,
+        "max_us": 18631
+      },
+      "nms": {
+        "samples": 107,
+        "avg_us": 13.05,
+        "p50_us": 13,
+        "p95_us": 16,
+        "p99_us": 18,
+        "max_us": 25
+      },
+      "overlay": {
+        "samples": 107,
+        "avg_us": 29.35,
+        "p50_us": 27,
+        "p95_us": 46,
+        "p99_us": 55,
+        "max_us": 74
+      },
+      "encode": {
+        "samples": 107,
+        "avg_us": 3250.65,
+        "p50_us": 3145,
+        "p95_us": 3761,
+        "p99_us": 3891,
+        "max_us": 11939
+      },
+      "e2e": {
+        "samples": 107,
+        "avg_us": 84552.61,
+        "p50_us": 76315,
+        "p95_us": 77450,
+        "p99_us": 77990,
+        "max_us": 963526
+      }
+    }
+  },
+  "ffprobe_fp32": {
+    "codec": "h264",
+    "width": 640,
+    "height": 480
+  },
+  "ffprobe_int8": {
+    "codec": "h264",
+    "width": 640,
+    "height": 480
+  },
+  "reconnect_test": {
+    "mode": "rtsp",
+    "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+    "rtsp_in": "rtsp://127.0.0.1:18554/input",
+    "rtsp_out": "rtsp://127.0.0.1:18554/annotated_reconn",
+    "wall_sec": 8.057,
+    "throughput_fps": 9.06,
+    "state": "Stopped",
+    "permanent_failure": false,
+    "frames_captured": 73,
+    "frames_dropped": 0,
+    "frames_inferred": 73,
+    "frames_encoded": 73,
+    "sink_frames_dropped": 0,
+    "detections_total": 127,
+    "reconnect_count": 1,
+    "drop_rate": 0.0,
+    "last_stop_latency_us": 39899,
+    "peak_rss_kb": 79728,
+    "alerts": [
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=1)",
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=2)",
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=3)",
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=4)",
+      "ReconnectRecovered: RTSP source reconnected (reconnects=1, failures=4)"
+    ],
+    "stages": {
+      "decode": {
+        "samples": 73,
+        "avg_us": 78690.64,
+        "p50_us": 66653,
+        "p95_us": 66992,
+        "p99_us": 263910,
+        "max_us": 749095
+      },
+      "letterbox": {
+        "samples": 73,
+        "avg_us": 971.15,
+        "p50_us": 933,
+        "p95_us": 1260,
+        "p99_us": 1401,
+        "max_us": 1441
+      },
+      "infer": {
+        "samples": 73,
+        "avg_us": 6254.47,
+        "p50_us": 6408,
+        "p95_us": 6916,
+        "p99_us": 7512,
+        "max_us": 18504
+      },
+      "nms": {
+        "samples": 73,
+        "avg_us": 13.52,
+        "p50_us": 13,
+        "p95_us": 21,
+        "p99_us": 35,
+        "max_us": 40
+      },
+      "overlay": {
+        "samples": 73,
+        "avg_us": 30.99,
+        "p50_us": 29,
+        "p95_us": 50,
+        "p99_us": 53,
+        "max_us": 59
+      },
+      "encode": {
+        "samples": 73,
+        "avg_us": 3519.92,
+        "p50_us": 3380,
+        "p95_us": 3817,
+        "p99_us": 4332,
+        "max_us": 11839
+      },
+      "e2e": {
+        "samples": 73,
+        "avg_us": 89480.68,
+        "p50_us": 77196,
+        "p95_us": 78371,
+        "p99_us": 277129,
+        "max_us": 780325
+      }
+    }
+  },
+  "permanent_failure_test": {
+    "mode": "rtsp",
+    "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+    "rtsp_in": "rtsp://127.0.0.1:18554/input",
+    "rtsp_out": "",
+    "wall_sec": 1.203,
+    "throughput_fps": 0.0,
+    "state": "FailedPermanent",
+    "permanent_failure": true,
+    "frames_captured": 0,
+    "frames_dropped": 0,
+    "frames_inferred": 0,
+    "frames_encoded": 0,
+    "sink_frames_dropped": 0,
+    "detections_total": 0,
+    "reconnect_count": 0,
+    "drop_rate": 0.0,
+    "last_stop_latency_us": 5,
+    "peak_rss_kb": 58948,
+    "alerts": [
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=1)",
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=2)",
+      "ReconnectAttempt: RTSP read failed; attempting reconnect after backoff (reconnects=0, failures=3)",
+      "PermanentFailure: RTSP reconnect exhausted max_consecutive_failures (reconnects=0, failures=3)"
+    ],
+    "stages": {
+      "decode": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "letterbox": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "infer": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "nms": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "overlay": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "encode": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "e2e": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      }
+    }
+  },
+  "sigterm_stop_test": {
+    "mode": "rtsp",
+    "model": "/mnt/d/Projects/edge-vision-rtsp-cpp/models/steel_ball_yolo11n_combined_v2_320_int8.onnx",
+    "rtsp_in": "rtsp://127.0.0.1:18554/input",
+    "rtsp_out": "rtsp://127.0.0.1:18554/annotated_sigterm",
+    "wall_sec": 0.198,
+    "throughput_fps": 0.0,
+    "state": "Stopped",
+    "permanent_failure": false,
+    "frames_captured": 0,
+    "frames_dropped": 0,
+    "frames_inferred": 0,
+    "frames_encoded": 0,
+    "sink_frames_dropped": 0,
+    "detections_total": 0,
+    "reconnect_count": 0,
+    "drop_rate": 0.0,
+    "last_stop_latency_us": 47791,
+    "peak_rss_kb": 56852,
+    "alerts": [],
+    "stages": {
+      "decode": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "letterbox": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "infer": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "nms": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "overlay": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "encode": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      },
+      "e2e": {
+        "samples": 0,
+        "avg_us": 0.0,
+        "p50_us": 0,
+        "p95_us": 0,
+        "p99_us": 0,
+        "max_us": 0
+      }
+    }
+  }
+}
