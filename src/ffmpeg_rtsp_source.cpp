@@ -143,7 +143,11 @@ bool FfmpegRtspSource::connect() {
         return false;
     }
 
+#if LIBAVFORMAT_VERSION_MAJOR >= 59
     const AVCodec* decoder = nullptr;
+#else
+    AVCodec* decoder = nullptr;
+#endif
     impl_->video_stream_idx =
         av_find_best_stream(impl_->fmt_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, &decoder, 0);
     if (impl_->video_stream_idx < 0 || !decoder) {
