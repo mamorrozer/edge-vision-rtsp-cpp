@@ -36,9 +36,10 @@ struct FfmpegRtspSource::Impl {
     AVFrame* av_frame = nullptr;
     AVPacket* av_pkt = nullptr;
     int video_stream_idx = -1;
-    int width = 0;
-    int height = 0;
-    double fps = 15.0;
+    std::atomic<int> width{0};
+    std::atomic<int> height{0};
+    std::atomic<double> fps{15.0};
+    AVPixelFormat pix_fmt = AV_PIX_FMT_NONE;
     uint64_t next_frame_id = 0;
     std::atomic<bool> abort_requested{false};
     std::atomic<int64_t> deadline_ms{0};
@@ -78,6 +79,7 @@ struct FfmpegRtspSource::Impl {
         if (fmt_ctx) {
             avformat_close_input(&fmt_ctx);
         }
+        pix_fmt = AV_PIX_FMT_NONE;
         video_stream_idx = -1;
     }
 };
@@ -88,6 +90,10 @@ FfmpegRtspSource::FfmpegRtspSource(FfmpegSourceConfig config)
 FfmpegRtspSource::~FfmpegRtspSource() {
     request_abort();
     disconnect();
+}
+
+void FfmpegRtspSource::prepare_start() {
+    impl_->abort_requested.store(false);
 }
 
 bool FfmpegRtspSource::connect() {
@@ -167,23 +173,26 @@ bool FfmpegRtspSource::connect() {
         return false;
     }
 
-    impl_->width = impl_->codec_ctx->width;
-    impl_->height = impl_->codec_ctx->height;
+    const int init_w = impl_->codec_ctx->width;
+    const int init_h = impl_->codec_ctx->height;
+    impl_->width.store(init_w);
+    impl_->height.store(init_h);
     if (vst->avg_frame_rate.den > 0 && vst->avg_frame_rate.num > 0) {
-        impl_->fps = av_q2d(vst->avg_frame_rate);
+        impl_->fps.store(av_q2d(vst->avg_frame_rate));
     }
 
     impl_->av_frame = av_frame_alloc();
     impl_->av_pkt = av_packet_alloc();
-    if (!impl_->av_frame || !impl_->av_pkt || impl_->width <= 0 || impl_->height <= 0) {
+    if (!impl_->av_frame || !impl_->av_pkt || init_w <= 0 || init_h <= 0) {
         impl_->cleanup_ffmpeg();
         impl_->state.store(SourceState::Disconnected);
         return false;
     }
 
+    impl_->pix_fmt = impl_->codec_ctx->pix_fmt;
     impl_->sws_ctx = sws_getContext(
-        impl_->width, impl_->height, impl_->codec_ctx->pix_fmt,
-        impl_->width, impl_->height, AV_PIX_FMT_RGB24,
+        init_w, init_h, impl_->pix_fmt,
+        init_w, init_h, AV_PIX_FMT_RGB24,
         SWS_BILINEAR, nullptr, nullptr, nullptr);
     if (!impl_->sws_ctx) {
         impl_->cleanup_ffmpeg();
@@ -251,20 +260,29 @@ bool FfmpegRtspSource::read_frame(Frame& out) {
 
         const int w = impl_->av_frame->width;
         const int h = impl_->av_frame->height;
-        if (w <= 0 || h <= 0) {
+        const auto frame_fmt = static_cast<AVPixelFormat>(impl_->av_frame->format);
+        if (w <= 0 || h <= 0 || frame_fmt == AV_PIX_FMT_NONE) {
+            av_frame_unref(impl_->av_frame);
             continue;
         }
-        if (w != impl_->width || h != impl_->height) {
-            impl_->width = w;
-            impl_->height = h;
-            sws_freeContext(impl_->sws_ctx);
-            impl_->sws_ctx = sws_getContext(
-                w, h, static_cast<AVPixelFormat>(impl_->av_frame->format),
+        if (w != impl_->width.load() || h != impl_->height.load() ||
+            frame_fmt != impl_->pix_fmt || !impl_->sws_ctx) {
+            SwsContext* next_sws = sws_getContext(
+                w, h, frame_fmt,
                 w, h, AV_PIX_FMT_RGB24,
                 SWS_BILINEAR, nullptr, nullptr, nullptr);
-            if (!impl_->sws_ctx) {
+            if (!next_sws) {
+                av_frame_unref(impl_->av_frame);
+                impl_->state.store(SourceState::Reconnecting);
                 return false;
             }
+            if (impl_->sws_ctx) {
+                sws_freeContext(impl_->sws_ctx);
+            }
+            impl_->sws_ctx = next_sws;
+            impl_->width.store(w);
+            impl_->height.store(h);
+            impl_->pix_fmt = frame_fmt;
         }
 
         out.frame_id = impl_->next_frame_id++;
@@ -331,6 +349,7 @@ FfmpegRtspSource::FfmpegRtspSource(FfmpegSourceConfig config)
     throw std::runtime_error("FfmpegRtspSource built without FFmpeg support");
 }
 FfmpegRtspSource::~FfmpegRtspSource() = default;
+void FfmpegRtspSource::prepare_start() {}
 bool FfmpegRtspSource::connect() { return false; }
 void FfmpegRtspSource::disconnect() {}
 void FfmpegRtspSource::request_abort() {}

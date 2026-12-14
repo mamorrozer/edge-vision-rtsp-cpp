@@ -164,6 +164,14 @@ SyntheticRtspSource::SyntheticRtspSource(std::string uri,
       frame_interval_ms_(frame_interval_ms),
       max_frames_(max_frames) {}
 
+void SyntheticRtspSource::prepare_start() {
+    std::lock_guard<std::mutex> lock(mu_);
+    abort_requested_.store(false);
+    if (state_ == SourceState::Stopped) {
+        state_ = SourceState::Disconnected;
+    }
+}
+
 bool SyntheticRtspSource::connect() {
     std::lock_guard<std::mutex> lock(mu_);
     if (abort_requested_.load() || state_ == SourceState::Stopped) {

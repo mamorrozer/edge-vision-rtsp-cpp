@@ -34,6 +34,7 @@ uint32_t compute_backoff_ms(uint32_t attempt, const RtspReconnectPolicy& policy)
 class IRtspFrameSource {
 public:
     virtual ~IRtspFrameSource() = default;
+    virtual void prepare_start() {}
     virtual bool connect() = 0;
     virtual void disconnect() = 0;
     virtual void request_abort() = 0;
@@ -46,6 +47,7 @@ public:
 class IRtspFrameSink {
 public:
     virtual ~IRtspFrameSink() = default;
+    virtual void prepare_start() {}
     virtual bool open(int width, int height, int fps) = 0;
     virtual bool write_frame(const Frame& frame) = 0;
     virtual void close() = 0;
@@ -62,6 +64,7 @@ public:
                         uint32_t frame_interval_ms = 5,
                         uint64_t max_frames = 0);
 
+    void prepare_start() override;
     bool connect() override;
     void disconnect() override;
     void request_abort() override;

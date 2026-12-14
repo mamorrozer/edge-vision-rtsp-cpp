@@ -26,6 +26,7 @@ public:
     FfmpegRtspSource(const FfmpegRtspSource&) = delete;
     FfmpegRtspSource& operator=(const FfmpegRtspSource&) = delete;
 
+    void prepare_start() override;
     bool connect() override;
     void disconnect() override;
     void request_abort() override;

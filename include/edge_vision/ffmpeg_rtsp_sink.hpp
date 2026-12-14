@@ -23,6 +23,7 @@ public:
     FfmpegRtspSink(const FfmpegRtspSink&) = delete;
     FfmpegRtspSink& operator=(const FfmpegRtspSink&) = delete;
 
+    void prepare_start() override;
     bool open(int width, int height, int fps) override;
     bool write_frame(const Frame& frame) override;
     void close() override;

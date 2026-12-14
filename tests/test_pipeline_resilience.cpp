@@ -159,6 +159,86 @@ void test_worst_case_stop_latency_gate() {
 #endif
 }
 
+void test_restart_idempotent_stop_and_callback_stop() {
+    // 1. stop() from Idle + start() -> stop() -> start() -> stop() + idempotent second stop()
+    {
+        auto src = std::make_shared<SyntheticRtspSource>("rtsp://127.0.0.1:8554/restart", "cam5", 160, 120, 2, 0);
+        auto backend = std::make_shared<MockEdgeDetector>(320, 320, 0.25f, 0.45f, 0);
+        VisionPipeline pipe(src, backend);
+
+        pipe.stop();  // from Idle: must not block future start()
+        EV_ASSERT_TRUE(pipe.start());
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        pipe.stop();
+        const int64_t first_stop_us = pipe.metrics().last_stop_latency_us;
+        EV_ASSERT_TRUE(first_stop_us > 0);
+
+        // Idempotent second stop() must not clobber last_stop_latency_us
+        pipe.stop();
+        EV_ASSERT_EQ(pipe.metrics().last_stop_latency_us, first_stop_us);
+
+        // Restartable after stop()
+        EV_ASSERT_TRUE(pipe.start());
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        pipe.stop();
+        EV_ASSERT_EQ(pipe.metrics().state, PipelineState::Stopped);
+    }
+
+    // 2. Natural SourceState::Stopped transitions state to Stopped
+    {
+        auto src = std::make_shared<SyntheticRtspSource>("rtsp://127.0.0.1:8554/eof", "cam6", 160, 120, 2, 5);
+        auto backend = std::make_shared<MockEdgeDetector>(320, 320, 0.25f, 0.45f, 0);
+        VisionPipeline pipe(src, backend);
+        EV_ASSERT_TRUE(pipe.start());
+        for (int i = 0; i < 200 && pipe.is_running(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        EV_ASSERT_TRUE(!pipe.is_running());
+        EV_ASSERT_EQ(pipe.metrics().state, PipelineState::Stopped);
+        pipe.stop();
+    }
+
+    // 3. stop() called from DetectionCallback must not deadlock or detach UAF
+    {
+        auto src = std::make_shared<SyntheticRtspSource>("rtsp://127.0.0.1:8554/cbstop", "cam7", 160, 120, 2, 0);
+        auto backend = std::make_shared<MockEdgeDetector>(320, 320, 0.25f, 0.45f, 0);
+        VisionPipeline* pipe_ptr = nullptr;
+        std::atomic<int> cb_count{0};
+        VisionPipeline pipe(src, backend, {}, [&](const FrameDetections&) {
+            if (++cb_count == 2 && pipe_ptr) {
+                pipe_ptr->stop();
+            }
+        });
+        pipe_ptr = &pipe;
+        EV_ASSERT_TRUE(pipe.start());
+        for (int i = 0; i < 200 && pipe.is_running(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        pipe.stop();
+        EV_ASSERT_TRUE(cb_count.load() >= 2);
+        EV_ASSERT_EQ(pipe.metrics().state, PipelineState::Stopped);
+    }
+
+    // 4. has_valid_frame_buffer rejects undersized RGB888 frames
+    {
+        Frame bad_stride;
+        bad_stride.width = 64;
+        bad_stride.height = 64;
+        bad_stride.stride = 64;  // invalid for RGB888 (needs >= 192)
+        bad_stride.format = PixelFormat::RGB888;
+        bad_stride.data.assign(64u * 64u, 0u);
+        EV_ASSERT_TRUE(!has_valid_frame_buffer(bad_stride));
+
+        Frame bad_size;
+        bad_size.width = 64;
+        bad_size.height = 64;
+        bad_size.stride = 64 * 3;
+        bad_size.format = PixelFormat::RGB888;
+        bad_size.data.assign(100u, 0u);
+        EV_ASSERT_TRUE(!has_valid_frame_buffer(bad_size));
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -167,5 +247,6 @@ int main() {
     test_permanent_failure_policy();
     test_backpressure_drop_oldest();
     test_worst_case_stop_latency_gate();
+    test_restart_idempotent_stop_and_callback_stop();
     return 0;
 }

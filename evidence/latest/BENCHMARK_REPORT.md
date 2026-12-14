@@ -1,7 +1,7 @@
 # Benchmark & Verification Report (`edge-vision-rtsp-cpp`)
 
-- Generated (UTC): `2026-12-14T04:15:53.696009+00:00`
-- Git Commit: `47cdc0f`
+- Generated (UTC): `2026-12-14T04:55:54.551667+00:00`
+- Git Commit: `3df5c16`
 - Host: `WSL2 Ubuntu 22.04.5 LTS x86_64` (`x86_64`)
 
 ## 1. C++ vs Python Reference Alignment
@@ -17,26 +17,26 @@
 | Model Size | 10.48 MB | 2.99 MB | 3.503x smaller |
 | 99-Image Labeled F1 / AP@0.5 | 0.1351 / 0.0507 | 0.1384 / 0.0491 | F1 +0.0033 / AP50 -0.0016 |
 | 100-Image Agreement vs FP32 | 184 dets (ref) | 182 dets | IoU 0.9032, Recall 0.8587 |
-| 1-Thread Throughput / Peak RSS | 62.17 FPS / 92.61 MB | 125.7 FPS / 72.79 MB | 2.02x FPS |
-| 4-Thread Throughput / Peak RSS | 103.99 FPS / 92.86 MB | 153.6 FPS / 73.20 MB | 1.48x FPS |
+| 1-Thread Throughput / Peak RSS | 55.38 FPS / 93.00 MB | 112.15 FPS / 72.71 MB | 2.03x FPS |
+| 4-Thread Throughput / Peak RSS | 105.55 FPS / 93.02 MB | 154.2 FPS / 73.55 MB | 1.46x FPS |
 
 ## 3. Per-Stage Latency (P50 / P95 / P99 in microseconds)
 
 | Run | Decode | Letterbox | Infer | NMS | Overlay | Encode | E2E |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bench FP32 (1T) | N/A | 887 / 948 / 980 | 15137 / 15764 / 16166 | 12 / 17 / 26 | 15 / 25 / 36 | N/A | 16061 / 16741 / 17140 |
-| Bench INT8 (1T) | N/A | 853 / 931 / 954 | 6930 / 7551 / 7681 | 11 / 16 / 20 | 11 / 18 / 25 | N/A | 7803 / 8534 / 8631 |
-| Bench FP32 (4T) | N/A | 942 / 980 / 1023 | 8372 / 9411 / 9644 | 13 / 18 / 27 | 14 / 23 / 32 | N/A | 9356 / 10401 / 10653 |
-| Bench INT8 (4T) | N/A | 968 / 996 / 1016 | 5448 / 5597 / 6062 | 10 / 13 / 23 | 10 / 15 / 22 | N/A | 6443 / 6609 / 7075 |
-| RTSP Loopback FP32 (4T) | 66630 / 67039 / 67439 | 1000 / 1712 / 1821 | 9647 / 31718 / 41101 | 14 / 23 / 25 | 29 / 50 / 56 | 3314 / 4075 / 7394 | 80608 / 107774 / 121140 |
-| RTSP Loopback INT8 (4T) | 66629 / 67086 / 71294 | 1185 / 1703 / 1797 | 6707 / 23344 / 27574 | 16 / 23 / 26 | 28 / 49 / 63 | 3433 / 7719 / 9800 | 77901 / 99274 / 107671 |
+| Bench FP32 (1T) | N/A | 1028 / 1113 / 1193 | 16951 / 17752 / 18320 | 17 / 23 / 31 | 21 / 31 / 41 | N/A | 18027 / 18891 / 19442 |
+| Bench INT8 (1T) | N/A | 931 / 988 / 1078 | 7777 / 8384 / 8904 | 14 / 20 / 27 | 16 / 29 / 42 | N/A | 8742 / 9345 / 9897 |
+| Bench FP32 (4T) | N/A | 1017 / 1137 / 1196 | 8895 / 10909 / 11414 | 16 / 22 / 34 | 20 / 31 / 40 | N/A | 9937 / 12080 / 12596 |
+| Bench INT8 (4T) | N/A | 996 / 1105 / 1193 | 5293 / 6389 / 6736 | 16 / 25 / 33 | 18 / 34 / 41 | N/A | 6372 / 7420 / 7865 |
+| RTSP Loopback FP32 (4T) | 66618 / 66913 / 67259 | 945 / 1371 / 1685 | 10330 / 13221 / 13616 | 15 / 18 / 26 | 28 / 52 / 69 | 3385 / 3874 / 4059 | 81631 / 83987 / 85414 |
+| RTSP Loopback INT8 (4T) | 66608 / 66924 / 67212 | 998 / 1392 / 1446 | 5705 / 6770 / 7196 | 14 / 17 / 19 | 30 / 51 / 60 | 3366 / 3904 / 4214 | 76816 / 78072 / 79079 |
 
 ## 4. RTSP End-to-End & Fault Recovery Gates
 
-- **Loopback FP32**: inferred `107`, encoded `107`, drop rate `0.0`, peak RSS `97.91 MB`, ffprobe codec `h264`
-- **Loopback INT8**: inferred `107`, encoded `107`, drop rate `0.0`, peak RSS `74.74 MB`, ffprobe codec `h264`
+- **Loopback FP32**: inferred `107`, encoded `107`, drop rate `0.0`, peak RSS `97.73 MB`, ffprobe codec `h264`
+- **Loopback INT8**: inferred `108`, encoded `108`, drop rate `0.0`, peak RSS `74.77 MB`, ffprobe codec `h264`
 - **Live Disconnect & Reconnect**: `reconnect_count = 1`, `permanent_failure = False`
 - **Permanent Outage Policy**: `state = FailedPermanent`, `permanent_failure = True`, alerts = `4`
-- **Live SIGTERM Stop Latency**: `65.02 ms` (gate `< 500 ms`)
+- **Live SIGTERM Stop Latency**: `47.54 ms` (gate `< 500 ms`)
 - **ASan/UBSan CTest**: `passed` (`5/5` tests)
 - **ARM64 Cross-Compile**: `skipped_missing_aarch64_toolchain_in_wsl2`

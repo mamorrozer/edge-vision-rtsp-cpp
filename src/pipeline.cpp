@@ -70,7 +70,7 @@ void VisionPipeline::emit_alert(AlertType type,
 
 bool VisionPipeline::start() {
     std::lock_guard<std::mutex> lock(lifecycle_mu_);
-    if (running_.load() || queue_.is_closed()) {
+    if (running_.load()) {
         return false;
     }
 
@@ -78,7 +78,19 @@ bool VisionPipeline::start() {
     if (infer_thread_.joinable()) infer_thread_.join();
     if (sink_thread_.joinable()) sink_thread_.join();
 
+    queue_.reset();
+    sink_queue_.reset();
+    {
+        std::lock_guard<std::mutex> mlock(metrics_mu_);
+        permanent_failure_ = false;
+        last_error_.clear();
+    }
+
     stop_requested_.store(false);
+    source_->prepare_start();
+    if (sink_) {
+        sink_->prepare_start();
+    }
     if (!source_->connect()) {
         state_.store(PipelineState::Stopped);
         return false;
@@ -88,9 +100,12 @@ bool VisionPipeline::start() {
     running_.store(true);
     try {
         ingest_thread_ = std::thread(&VisionPipeline::ingest_loop, this);
+        ingest_tid_.store(ingest_thread_.get_id());
         infer_thread_ = std::thread(&VisionPipeline::infer_loop, this);
+        infer_tid_.store(infer_thread_.get_id());
         if (sink_) {
             sink_thread_ = std::thread(&VisionPipeline::sink_loop, this);
+            sink_tid_.store(sink_thread_.get_id());
         }
     } catch (...) {
         stop_requested_.store(true);
@@ -99,11 +114,14 @@ bool VisionPipeline::start() {
         if (sink_) sink_->request_abort();
         queue_.close();
         sink_queue_.close();
-        try { source_->disconnect(); } catch (...) {}
-        try { if (sink_) sink_->close(); } catch (...) {}
         if (ingest_thread_.joinable()) ingest_thread_.join();
         if (infer_thread_.joinable()) infer_thread_.join();
         if (sink_thread_.joinable()) sink_thread_.join();
+        ingest_tid_.store(std::thread::id{});
+        infer_tid_.store(std::thread::id{});
+        sink_tid_.store(std::thread::id{});
+        try { source_->disconnect(); } catch (...) {}
+        try { if (sink_) sink_->close(); } catch (...) {}
         running_.store(false);
         state_.store(PipelineState::Stopped);
         throw;
@@ -113,7 +131,28 @@ bool VisionPipeline::start() {
 }
 
 void VisionPipeline::stop() {
+    const auto self_id = std::this_thread::get_id();
+    if (self_id == ingest_tid_.load() || self_id == infer_tid_.load() || self_id == sink_tid_.load()) {
+        // Invoked from a user callback on a worker thread: signal abort without self-detach or deadlock.
+        stop_requested_.store(true);
+        try { source_->request_abort(); } catch (...) {}
+        if (sink_) {
+            try { sink_->request_abort(); } catch (...) {}
+        }
+        queue_.close();
+        sink_queue_.close();
+        return;
+    }
+
     std::lock_guard<std::mutex> lock(lifecycle_mu_);
+    if (state_.load() == PipelineState::Idle) {
+        return;
+    }
+    if (!running_.load() && !ingest_thread_.joinable() &&
+        !infer_thread_.joinable() && !sink_thread_.joinable()) {
+        return;
+    }
+
     const auto t_stop0 = std::chrono::steady_clock::now();
     stop_requested_.store(true);
     if (state_.load() != PipelineState::FailedPermanent) {
@@ -134,25 +173,17 @@ void VisionPipeline::stop() {
     queue_.close();
     sink_queue_.close();
 
+    if (ingest_thread_.joinable()) ingest_thread_.join();
+    if (infer_thread_.joinable()) infer_thread_.join();
+    if (sink_thread_.joinable()) sink_thread_.join();
+    ingest_tid_.store(std::thread::id{});
+    infer_tid_.store(std::thread::id{});
+    sink_tid_.store(std::thread::id{});
+
     try {
         source_->disconnect();
     } catch (...) {
     }
-
-    const auto self_id = std::this_thread::get_id();
-    if (ingest_thread_.joinable()) {
-        if (ingest_thread_.get_id() != self_id) ingest_thread_.join();
-        else ingest_thread_.detach();
-    }
-    if (infer_thread_.joinable()) {
-        if (infer_thread_.get_id() != self_id) infer_thread_.join();
-        else infer_thread_.detach();
-    }
-    if (sink_thread_.joinable()) {
-        if (sink_thread_.get_id() != self_id) sink_thread_.join();
-        else sink_thread_.detach();
-    }
-
     if (sink_) {
         try {
             sink_->close();
@@ -264,10 +295,15 @@ void VisionPipeline::ingest_loop() {
             is_stopped = false;
         }
         if (is_stopped) {
+            if (!stop_requested_.load() && state_.load() != PipelineState::FailedPermanent) {
+                state_.store(PipelineState::Stopped);
+            }
             break;
         }
 
-        state_.store(PipelineState::Reconnecting);
+        if (!stop_requested_.load()) {
+            state_.store(PipelineState::Reconnecting);
+        }
         bool reconnected = false;
         while (!stop_requested_.load() &&
                consecutive_failures < config_.reconnect_policy.max_consecutive_failures) {
@@ -316,7 +352,9 @@ void VisionPipeline::ingest_loop() {
                     ++reconnect_count_;
                     new_cnt = reconnect_count_;
                 }
-                state_.store(PipelineState::Running);
+                if (!stop_requested_.load()) {
+                    state_.store(PipelineState::Running);
+                }
                 emit_alert(AlertType::ReconnectRecovered,
                            "RTSP source reconnected",
                            new_cnt, consecutive_failures);
@@ -466,8 +504,13 @@ void VisionPipeline::sink_loop() {
 
         if (!sink_opened) {
             if (!sink_->open(item.frame.width, item.frame.height, 15)) {
-                std::lock_guard<std::mutex> lock(metrics_mu_);
-                last_error_ = "Failed to open RTSP sink";
+                {
+                    std::lock_guard<std::mutex> lock(metrics_mu_);
+                    last_error_ = "Failed to open RTSP sink";
+                }
+                for (int k = 0; k < 10 && !stop_requested_.load(); ++k) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                }
                 continue;
             }
             sink_opened = true;
@@ -493,6 +536,17 @@ void VisionPipeline::sink_loop() {
             e2e_rec_.record(full_e2e_us);
             std::lock_guard<std::mutex> lock(metrics_mu_);
             ++frames_encoded_;
+        } else if (!stop_requested_.load()) {
+            {
+                std::lock_guard<std::mutex> lock(metrics_mu_);
+                last_error_ = "RTSP sink write_frame failed; scheduling reopen";
+            }
+            sink_->close();
+            sink_->prepare_start();
+            sink_opened = false;
+            for (int k = 0; k < 10 && !stop_requested_.load(); ++k) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            }
         }
     }
 }

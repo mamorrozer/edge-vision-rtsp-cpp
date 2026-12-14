@@ -1,4 +1,5 @@
 #include "edge_vision/ffmpeg_rtsp_sink.hpp"
+#include "edge_vision/inference_engine.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -62,7 +63,11 @@ struct FfmpegRtspSink::Impl {
 
     void cleanup() noexcept {
         if (header_written && fmt_ctx) {
-            av_write_trailer(fmt_ctx);
+            if (!abort_requested.load(std::memory_order_relaxed)) {
+                deadline_ms.store(steady_now_ms() + 300, std::memory_order_relaxed);
+                av_write_trailer(fmt_ctx);
+                deadline_ms.store(0, std::memory_order_relaxed);
+            }
             header_written = false;
         }
         if (sws_ctx) {
@@ -95,6 +100,10 @@ FfmpegRtspSink::FfmpegRtspSink(FfmpegSinkConfig config)
 FfmpegRtspSink::~FfmpegRtspSink() {
     request_abort();
     close();
+}
+
+void FfmpegRtspSink::prepare_start() {
+    impl_->abort_requested.store(false);
 }
 
 bool FfmpegRtspSink::open(int width, int height, int fps) {
@@ -200,8 +209,8 @@ bool FfmpegRtspSink::open(int width, int height, int fps) {
 
 bool FfmpegRtspSink::write_frame(const Frame& frame) {
     std::lock_guard<std::mutex> lock(impl_->io_mu);
-    if (impl_->abort_requested.load() || !impl_->header_written || !frame.is_valid() ||
-        frame.format != PixelFormat::RGB888) {
+    if (impl_->abort_requested.load() || !impl_->header_written ||
+        !has_valid_frame_buffer(frame) || frame.format != PixelFormat::RGB888) {
         return false;
     }
     if (frame.width != impl_->width || frame.height != impl_->height) {
@@ -218,10 +227,11 @@ bool FfmpegRtspSink::write_frame(const Frame& frame) {
     sws_scale(impl_->sws_ctx, src_data, src_linesize, 0, frame.height,
               impl_->yuv_frame->data, impl_->yuv_frame->linesize);
 
-    impl_->yuv_frame->pts = impl_->frame_pts++;
+    impl_->yuv_frame->pts = impl_->frame_pts;
     if (avcodec_send_frame(impl_->codec_ctx, impl_->yuv_frame) < 0) {
         return false;
     }
+    ++impl_->frame_pts;
 
     while (!impl_->abort_requested.load()) {
         const int ret = avcodec_receive_packet(impl_->codec_ctx, impl_->pkt);
@@ -251,9 +261,9 @@ bool FfmpegRtspSink::write_frame(const Frame& frame) {
 }
 
 void FfmpegRtspSink::close() {
-    impl_->abort_requested.store(true);
     std::lock_guard<std::mutex> lock(impl_->io_mu);
     impl_->cleanup();
+    impl_->abort_requested.store(true);
 }
 
 void FfmpegRtspSink::request_abort() {
@@ -273,6 +283,7 @@ FfmpegRtspSink::FfmpegRtspSink(FfmpegSinkConfig config)
     throw std::runtime_error("FfmpegRtspSink built without FFmpeg support");
 }
 FfmpegRtspSink::~FfmpegRtspSink() = default;
+void FfmpegRtspSink::prepare_start() {}
 bool FfmpegRtspSink::open(int, int, int) { return false; }
 bool FfmpegRtspSink::write_frame(const Frame&) { return false; }
 void FfmpegRtspSink::close() {}

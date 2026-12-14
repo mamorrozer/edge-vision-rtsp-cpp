@@ -73,6 +73,9 @@ private:
     std::thread ingest_thread_;
     std::thread infer_thread_;
     std::thread sink_thread_;
+    std::atomic<std::thread::id> ingest_tid_{};
+    std::atomic<std::thread::id> infer_tid_{};
+    std::atomic<std::thread::id> sink_tid_{};
 
     mutable std::mutex metrics_mu_;
     uint64_t frames_inferred_ = 0;

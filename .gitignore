@@ -14,6 +14,7 @@ models/*.onnx
 
 # Temporary runtime artifacts & logs
 evidence/tmp/
+.agenthub_personal/
 *.mp4
 *.log
 *.pid
